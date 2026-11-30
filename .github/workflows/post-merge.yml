@@ -22,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # util is not in Ubuntu, so no leg without the image; no tsan or docs
-  # presets.
+  # No leg without the image, which the dependencies come from, and no tsan or
+  # docs presets.
   full:
     uses: SherlockInSpace/cxx-cmake-library/.github/workflows/_full.yml@v0.4.0
     permissions:
