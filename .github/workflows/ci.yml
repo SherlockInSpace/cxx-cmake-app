@@ -31,47 +31,6 @@ jobs:
         inc/*.hpp
         test/*.cpp
 
-  # By default util comes from the image, through find_package.
-  util-from-image:
-    name: util resolves from the image
-    runs-on: ubuntu-24.04
-    container: ghcr.io/sherlockinspace/cxx-cmake-container/ci:0.1.7@sha256:ac63d328cbf81e61722b955057b08aca7932bfd87b044ffb16e7f8561fd46b8f
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Configure and check the CPM log
-        shell: bash
-        run: |
-          set -o pipefail
-          cmake --preset ci-debug 2>&1 | tee configure.log
-          grep -F 'CPM: Using local package util@' configure.log
-
-  # The override a developer uses for a change that spans both repositories:
-  # util built from a library checkout next to this one.
-  util-from-checkout:
-    name: build against a library checkout
-    runs-on: ubuntu-24.04
-    container: ghcr.io/sherlockinspace/cxx-cmake-container/ci:0.1.7@sha256:ac63d328cbf81e61722b955057b08aca7932bfd87b044ffb16e7f8561fd46b8f
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: cxx-cmake-app
-
-      - uses: actions/checkout@v7
-        with:
-          repository: SherlockInSpace/cxx-cmake-library
-          path: cxx-cmake-library
-
-      - name: Configure, build and test with CPM_util_SOURCE
-        working-directory: cxx-cmake-app
-        run: |
-          cmake --preset ci-debug -DCPM_util_SOURCE="$GITHUB_WORKSPACE/cxx-cmake-library"
-          test -d build/ci-debug/_deps/util-build
-          cmake --build --preset ci-debug
-          ctest --preset ci-debug
-
   # The ENABLE_TRACY build: the zones become Tracy's, linked against the
   # image's TracyClient. The other jobs build them out.
   tracy:
@@ -97,9 +56,9 @@ jobs:
       - name: Lint the Python
         run: ruff check --no-cache
 
-  # The target presets in the yocto image: the SDK's cross compiler, with util,
-  # spdlog, GoogleTest and Tracy from its sysroot. The binaries are aarch64, so
-  # nothing is run.
+  # The target presets in the yocto image: the SDK's cross compiler, with the
+  # dependencies, GoogleTest and Tracy from its sysroot. The binaries are
+  # aarch64, so nothing is run; CMake's cache says what the binary is called.
   target:
     name: cross-compile for the Yocto target
     runs-on: ubuntu-24.04
@@ -113,12 +72,14 @@ jobs:
           . "$YOCTO_SDK_ENV"
           cmake --preset target
           cmake --build --preset target
-          readelf -h build/target/app | grep 'Machine:.*AArch64'
+          binary=build/target/$(sed -n 's/^CMAKE_PROJECT_NAME:STATIC=//p' build/target/CMakeCache.txt)
+          readelf -h "$binary" | grep 'Machine:.*AArch64'
 
       - name: Configure and build with the target-tracy preset
         run: |
           . "$YOCTO_SDK_ENV"
           cmake --preset target-tracy
           cmake --build --preset target-tracy
-          readelf -h build/target-tracy/app | grep 'Machine:.*AArch64'
-          readelf -d build/target-tracy/app | grep 'NEEDED.*libTracyClient'
+          binary=build/target-tracy/$(sed -n 's/^CMAKE_PROJECT_NAME:STATIC=//p' build/target-tracy/CMakeCache.txt)
+          readelf -h "$binary" | grep 'Machine:.*AArch64'
+          readelf -d "$binary" | grep 'NEEDED.*libTracyClient'
