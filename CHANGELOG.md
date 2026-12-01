@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/SherlockInSpace/cxx-cmake-app/compare/v0.1.1...v0.2.0) (2026-12-01)
+
+
+### Features
+
+* a starter in place of the example, which moves to the example branch ([7665c9b](https://github.com/SherlockInSpace/cxx-cmake-app/commit/7665c9b9d03b28eebf14233cc3e13ed65403bf29)), closes [#38](https://github.com/SherlockInSpace/cxx-cmake-app/issues/38)
+* rename the starter when a repository is made from the template ([d7614e9](https://github.com/SherlockInSpace/cxx-cmake-app/commit/d7614e99f93005a8fff07e5deceed69490dfe8d8)), closes [#38](https://github.com/SherlockInSpace/cxx-cmake-app/issues/38)
+
 ## [0.1.1](https://github.com/SherlockInSpace/cxx-cmake-app/compare/v0.1.0...v0.1.1) (2026-11-25)
 
 
