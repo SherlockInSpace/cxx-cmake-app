@@ -21,6 +21,9 @@ concurrency:
 
 jobs:
   release-please:
+    # The push that creates main, a new repository's first, has nothing to
+    # release, and its RELEASE_PLEASE_TOKEN is not set yet.
+    if: ${{ !github.event.created }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
