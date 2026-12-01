@@ -1,0 +1,17 @@
+# How a new project gets each file. The first line that matches decides:
+#   copy  copied byte for byte
+#   drop  left out
+# Any other file is copied with app renamed where it names the project and
+# the owner, repository and copyright replaced.
+
+# GitHub refuses a push from a workflow's own token that creates or changes a
+# workflow, so they stay as they are, and none of them names app.
+drop .github/workflows/new-project.yml
+copy .github/workflows/*
+# A CPM release, replaced only by a newer one.
+copy cmake/CPM.cmake
+
+# About this repository rather than the project.
+drop .github/README.md
+drop CHANGELOG.md
+drop tools/new-project/*

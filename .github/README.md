@@ -22,3 +22,38 @@ It is one of four repositories:
 - this repository, the application template;
 - [meta-cxx-cmake](https://github.com/SherlockInSpace/meta-cxx-cmake), the Yocto
   layer that packages both for the board.
+
+## Starting a project
+
+Click **Use this template**, leave "Include all branches" off, and give the
+repository a name and a one-line description. The copy's first push runs
+`.github/workflows/new-project.yml`, which runs
+`tools/new-project/new-project.sh` on it:
+
+- `app` becomes the repository's name (`my-app` becomes `my_app`, at most 32
+  characters) where it names the project: the CMake project, the executable,
+  the C++ namespace, `inc/app/`, `app_core`, `APP_ZONE`;
+- the description goes into `project()` and README.md, and the copyright lines
+  get this year and the name of whoever created the repository;
+- the version starts again at 0.1.0, and what is about this repository rather
+  than the project is left out: this page, `CHANGELOG.md` and the tool itself
+  (`tools/new-project/files` lists them).
+
+The workflow then builds and tests the result, force-pushes it as the
+repository's only commit under the creator's name, and cancels the runs the
+copied commit started. That takes a few minutes; clone after it finishes.
+
+Workflow files are copied byte for byte, because GitHub refuses a push from a
+workflow's own token that creates or changes one, so none of them names `app`.
+CI makes a project from every pull request into `main`, builds, tests and lints
+it, and cross-compiles it in the `yocto` image.
+
+To make a project without the button, run the script from a checkout. It
+writes the new directory and changes nothing else:
+
+```sh
+tools/new-project/new-project.sh --owner <github-user-or-org> \
+  --description "What it does." ../my-app
+```
+
+Then work through "Repository settings" in the new project's README.
