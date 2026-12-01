@@ -36,7 +36,7 @@ Pages and the weekly run are `main`'s, so build the example from the head of
 Click **Use this template**, leave "Include all branches" off, and give the
 repository a name and a one-line description. The copy's first push runs
 `.github/workflows/new-project.yml`, which runs
-`tools/new-project/new-project.sh` on it:
+`.github/new-project/new-project.sh` on it:
 
 - `app` becomes the repository's name (`my-app` becomes `my_app`, at most 32
   characters) where it names the project: the CMake project, the executable,
@@ -45,7 +45,7 @@ repository a name and a one-line description. The copy's first push runs
   get this year and the name of whoever created the repository;
 - the version starts again at 0.1.0, and what is about this repository rather
   than the project is left out: this page, `CHANGELOG.md` and the tool itself
-  (`tools/new-project/files` lists them).
+  (`.github/new-project/files` lists them).
 
 The workflow then builds and tests the result, force-pushes it as the
 repository's only commit under the creator's name, and cancels the runs the
@@ -60,7 +60,7 @@ To make a project without the button, run the script from a checkout. It
 writes the new directory and changes nothing else:
 
 ```sh
-tools/new-project/new-project.sh --owner <github-user-or-org> \
+.github/new-project/new-project.sh --owner <github-user-or-org> \
   --description "What it does." ../my-app
 ```
 

@@ -14,4 +14,4 @@ copy cmake/CPM.cmake
 # About this repository rather than the project.
 drop .github/README.md
 drop CHANGELOG.md
-drop tools/new-project/*
+drop .github/new-project/*
