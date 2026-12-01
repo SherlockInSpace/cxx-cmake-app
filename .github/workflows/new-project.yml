@@ -1,6 +1,6 @@
 # Turns a repository made with "Use this template" into a new project, and
 # checks on every pull request into main here that doing so still works. Both
-# run tools/new-project/new-project.sh; .github/README.md, "Starting a
+# run .github/new-project/new-project.sh; .github/README.md, "Starting a
 # project", explains it.
 # New projects don't get this file.
 name: new-project
@@ -32,7 +32,7 @@ jobs:
       - name: Make a project
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          tools/new-project/new-project.sh --owner Example-Org --repo Example.Project-With-A-Long-Name \
+          .github/new-project/new-project.sh --owner Example-Org --repo Example.Project-With-A-Long-Name \
             --holder "Example Holder" \
             --description 'Checks "quotes", ${HOME}; and \backslashes' \
             "$RUNNER_TEMP/project"
@@ -81,7 +81,7 @@ jobs:
       - name: Make a project
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          tools/new-project/new-project.sh --owner Example-Org --repo Example.Project-With-A-Long-Name \
+          .github/new-project/new-project.sh --owner Example-Org --repo Example.Project-With-A-Long-Name \
             --holder "Example Holder" "$RUNNER_TEMP/project"
 
       - name: Build with the target and target-tracy presets
@@ -119,7 +119,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           tip=$(git ls-remote origin refs/heads/main | cut -f1)
           if [ "$(git rev-list --count HEAD)" = 1 ] && [ "$tip" = "$GITHUB_SHA" ] &&
-            [ -x tools/new-project/new-project.sh ]; then
+            [ -x .github/new-project/new-project.sh ]; then
             echo "fresh=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::main is not a fresh copy of the template, so there is nothing to do."
@@ -132,7 +132,7 @@ jobs:
           REPO: ${{ github.event.repository.name }}
           DESCRIPTION: ${{ github.event.repository.description }}
         run: |
-          tools/new-project/new-project.sh --owner "$OWNER" --repo "$REPO" \
+          .github/new-project/new-project.sh --owner "$OWNER" --repo "$REPO" \
             --holder "$(git log -1 --format=%an)" --description "$DESCRIPTION" \
             "$RUNNER_TEMP/project"
 

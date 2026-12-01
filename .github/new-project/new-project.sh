@@ -127,7 +127,7 @@ renamed() {
     printf '%s' "$1" | perl -pe 's{$ENV{NP_NAME_PATTERN}}{$ENV{NP_NAME}}g'
 }
 
-# The first line of tools/new-project/files that matches decides; a file no
+# The first line of .github/new-project/files that matches decides; a file no
 # line matches is rendered.
 while IFS= read -r file; do
     [ -e "$root/$file" ] || continue
@@ -156,7 +156,7 @@ while IFS= read -r file; do
             mkdir -p "$out/$(dirname "$dst")"
             render "$root/$file" "$out/$dst"
             ;;
-        *) die "tools/new-project/files: unknown verb $verb" ;;
+        *) die ".github/new-project/files: unknown verb $verb" ;;
     esac
 done < <(git -C "$root" ls-files --cached --others --exclude-standard)
 
