@@ -22,6 +22,9 @@ Always use the presets; never invent build directories or flags.
 A change is done when `ci-debug` and `asan-ubsan` pass and clang-format,
 clang-tidy and ruff report nothing.
 
+To build against a library checkout (on its `example` branch) instead of the
+image's `util`: `cmake --preset dev -DCPM_util_SOURCE=/work/cxx-cmake-library`.
+
 ## Rules
 
 - Logic goes in `app_core`; keep `main.cpp` to arguments and output.

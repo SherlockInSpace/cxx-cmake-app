@@ -1,5 +1,29 @@
 # cxx-cmake-app
 
+A template for C++ applications built with CMake: C++23, CMake 4.3, the
+[library template](https://github.com/SherlockInSpace/cxx-cmake-library)'s
+`util` and third-party libraries declared through CPM but resolved from the
+build environment, a GoogleTest unit tier, a pytest integration tier that runs
+the real binary, and optional Tracy profiling.
+
+This is the `example` branch: `app` prints each word it is given as `new` or
+`seen`, using `util`'s Bloom filter, on the same setup as
+[`main`](https://github.com/SherlockInSpace/cxx-cmake-app), where a new project
+starts with a small starter in its place.
+
+This branch is rebased onto `main` whenever `main` changes and is never tagged:
+build it from its head or from a commit, because tags and releases are `main`'s.
+
+It is one of four repositories:
+
+- [cxx-cmake-container](https://github.com/SherlockInSpace/cxx-cmake-container)
+  builds the images every build runs in, with `util`, spdlog and Tracy installed;
+- [cxx-cmake-library](https://github.com/SherlockInSpace/cxx-cmake-library),
+  the library template, whose CI workflows this repository calls;
+- this repository, the application template;
+- [meta-cxx-cmake](https://github.com/SherlockInSpace/meta-cxx-cmake), the Yocto
+  layer that packages both for the board.
+
 ## Quick start
 
 Builds run inside the `dev` image. From the directory above your checkouts:
@@ -20,6 +44,9 @@ cmake --workflow --preset dev
 
 The workflow configures, builds and runs every test, and leaves the binary in
 `build/dev/`.
+
+`build/dev/app alpha beta alpha` then prints `new alpha`, `new beta`,
+`seen alpha`, and `SPDLOG_LEVEL=debug` adds a log line per word on stderr.
 
 ## Presets
 
@@ -51,6 +78,17 @@ even when a local copy exists.
 To add one, give it a minimum `VERSION`, a release `URL` and its `URL_HASH`,
 link it to `app_core` or the executable, and add it to the container image so
 local-only builds find it.
+
+The example uses `util`, the library template's library, and spdlog. For a
+change that needs something new in the library, build against a library
+checkout on its `example` branch instead of the image's release:
+
+```sh
+cmake --preset dev -DCPM_util_SOURCE=/work/cxx-cmake-library
+```
+
+CI builds the application both ways, against the image's `util` and against the
+library's `example` branch.
 
 ## Tests
 
@@ -133,6 +171,9 @@ are this repository's own jobs: the `tracy` build, the `target` and
 library's `_full.yml` on every push to `main`, including native arm64, and
 weekly, when `_weekly.yml` opens an issue if it fails. Every commit in a pull
 request is linted as a Conventional Commit.
+
+`util.yml` checks the example's `util` both ways: resolved from the image, and
+built from the library's `example` branch.
 
 ## Manual pins
 

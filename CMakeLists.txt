@@ -44,6 +44,37 @@ if(CPM_LOCAL_PACKAGES_ONLY)
   set(FETCHCONTENT_FULLY_DISCONNECTED ON)
 endif()
 
+# util, the library template's example, from the image or the Yocto sysroot,
+# which have v0.3.0, its last release that was the example. For a change that
+# spans both repositories, -DCPM_util_SOURCE=/work/cxx-cmake-library builds a
+# checkout of the library's example branch instead (README "Changes that span
+# repositories" in the library). If CPM is allowed to fetch, it builds the
+# v0.3.0 tag's tarball, checked by its SHA-256.
+CPMAddPackage(
+  NAME util
+  FORCE "${CPM_DOWNLOAD_util}"
+  VERSION 0.3.0
+  URL https://github.com/SherlockInSpace/cxx-cmake-library/archive/refs/tags/v0.3.0.tar.gz
+  URL_HASH SHA256=e8d0141614fb14a78f2b6976e60dcfc233a135c8fe64b36b80babac6b6478b6c
+  FIND_PACKAGE_ARGUMENTS "CONFIG"
+  OPTIONS "BUILD_TESTING OFF"
+)
+
+# spdlog from the image or the Yocto sysroot. If CPM is allowed to fetch
+# (-DCPM_LOCAL_PACKAGES_ONLY=OFF), it builds the v1.17.0 source tarball,
+# checked by its SHA-256; -DCPM_DOWNLOAD_spdlog=ON builds that even when a
+# local spdlog exists. CPM only reads that switch in CPMFindPackage, so it is
+# passed through as FORCE.
+CPMAddPackage(
+  NAME spdlog
+  FORCE "${CPM_DOWNLOAD_spdlog}"
+  VERSION 1.15.0
+  URL https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz
+  URL_HASH SHA256=d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744
+  FIND_PACKAGE_ARGUMENTS "CONFIG"
+  OPTIONS "SPDLOG_INSTALL OFF" "SPDLOG_BUILD_EXAMPLE OFF"
+)
+
 ################################################################################
 # Warnings
 # On app_warnings, an INTERFACE target the app links PRIVATE. -Werror is a
@@ -88,6 +119,7 @@ target_sources(app_core
 )
 target_compile_features(app_core PUBLIC cxx_std_23)
 target_link_libraries(app_core PRIVATE app_warnings)
+target_link_libraries(app_core PUBLIC util::util)
 
 # Tracy profiling, off by default. The zones in src/profiling.hpp compile to
 # nothing unless this is on, and then Tracy::TracyClient comes from the image
@@ -112,6 +144,7 @@ endif()
 
 add_executable(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE app_core app_warnings)
+target_link_libraries(${PROJECT_NAME} PRIVATE spdlog::spdlog)
 
 ################################################################################
 # Coverage
