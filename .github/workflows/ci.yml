@@ -1,12 +1,13 @@
 # Pull request gate: the library template's _gate.yml at a release tag, in
 # the cxx-cmake-container ci image named by version and digest, with this
 # application's labels, file lists and legs. The jobs after it are the
-# application's own. Pushes to main run the full suite (post-merge.yml).
+# application's own. Pushes run the full suite (post-merge.yml).
 name: ci
 
 on:
   pull_request:
-    branches: [main]
+    # example: a worked example kept on top of main, where there is one.
+    branches: [main, example]
 
 permissions:
   contents: read
