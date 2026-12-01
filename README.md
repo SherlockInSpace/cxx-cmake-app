@@ -1,23 +1,5 @@
 # cxx-cmake-app
 
-A template for C++ applications built with CMake: C++23, CMake 4.3, the
-[library template](https://github.com/SherlockInSpace/cxx-cmake-library)'s
-`util` and third-party libraries declared through CPM but resolved from the
-build environment, a GoogleTest unit tier, a pytest integration tier that runs
-the real binary, and optional Tracy profiling. The example application, `app`,
-prints each word it is given as `new` or `seen`, using `util`'s Bloom filter;
-replace it with your own and keep the rest.
-
-It is one of four repositories:
-
-- [cxx-cmake-container](https://github.com/SherlockInSpace/cxx-cmake-container)
-  builds the images every build runs in, with `util`, spdlog and Tracy installed;
-- [cxx-cmake-library](https://github.com/SherlockInSpace/cxx-cmake-library),
-  the library template, whose CI workflows this repository calls;
-- this repository, the application template;
-- [meta-cxx-cmake](https://github.com/SherlockInSpace/meta-cxx-cmake), the Yocto
-  layer that packages both for the board.
-
 ## Quick start
 
 Builds run inside the `dev` image. From the directory above your checkouts:
@@ -34,12 +16,10 @@ or open the checkout in an editor that supports Dev Containers
 ```sh
 cd /work/cxx-cmake-app
 cmake --workflow --preset dev
-build/dev/app alpha beta alpha
 ```
 
-The workflow configures, builds and runs every test; the last line prints
-`new alpha`, `new beta`, `seen alpha`. `SPDLOG_LEVEL=debug` adds a log line per
-word on stderr.
+The workflow configures, builds and runs every test, and leaves the binary in
+`build/dev/`.
 
 ## Presets
 
@@ -60,23 +40,17 @@ Each except `target` and `target-tracy` has a workflow preset, so `cmake
 
 ## Dependencies
 
-`util`, spdlog, GoogleTest and Tracy are each a `CPMAddPackage` in
-`CMakeLists.txt` or `test/unit/CMakeLists.txt`. By default every one resolves
-with `find_package` from the image (or a Yocto sysroot) and configure fails if
-one is missing: nothing is downloaded. `-DCPM_LOCAL_PACKAGES_ONLY=OFF` lets CPM
-fetch what it cannot find, from the release tarball each declaration names and
-checks by SHA-256, and `-DCPM_DOWNLOAD_<Name>=ON` fetches that one even when a
-local copy exists.
+Every dependency is a `CPMAddPackage`: GoogleTest in `test/unit/CMakeLists.txt`,
+the rest in `CMakeLists.txt`, Tracy behind `ENABLE_TRACY`. By default every one
+resolves with `find_package` from the image (or a Yocto sysroot) and configure
+fails if one is missing: nothing is downloaded. `-DCPM_LOCAL_PACKAGES_ONLY=OFF`
+lets CPM fetch what it cannot find, from the release tarball each declaration
+names and checks by SHA-256, and `-DCPM_DOWNLOAD_<Name>=ON` fetches that one
+even when a local copy exists.
 
-For a change that needs something new in the library, build against a library
-checkout instead of the image's release:
-
-```sh
-cmake --preset dev -DCPM_util_SOURCE=/work/cxx-cmake-library
-```
-
-CI builds the application both ways, against the image's `util` and against the
-library's `main`.
+To add one, give it a minimum `VERSION`, a release `URL` and its `URL_HASH`,
+link it to `app_core` or the executable, and add it to the container image so
+local-only builds find it.
 
 ## Tests
 
@@ -99,15 +73,15 @@ cmake --workflow --preset coverage
 ```
 
 builds a GCC Debug tree with `APP_COVERAGE=ON`, which instruments `app_core` and
-`main.cpp` (never `util` or the tests), runs the unit and integration tiers, and
-runs gcovr once over `src/` and `inc/`, writing `build/coverage/coverage/`:
-`cobertura.xml`, `html/index.html`, the JSON reports and `summary.md`. The
-integration tier counts because `main.cpp` only runs there. It fails when total
-line coverage is under `APP_COVERAGE_FAIL_UNDER_LINE` (90%) or any one file is
-under `APP_COVERAGE_FILE_FLOOR` (80%). Code no test can reach is fenced with
-`GCOVR_EXCL_START`/`GCOVR_EXCL_STOP` and a comment saying why, as `main`'s
-handler for a failed write to stdout is. CI runs it in the gate and puts the
-table on the run's summary page.
+`main.cpp` (never dependencies or the tests), runs the unit and integration
+tiers, and runs gcovr once over `src/` and `inc/`, writing
+`build/coverage/coverage/`: `cobertura.xml`, `html/index.html`, the JSON reports
+and `summary.md`. The integration tier counts because `main.cpp` only runs
+there. It fails when total line coverage is under `APP_COVERAGE_FAIL_UNDER_LINE`
+(90%) or any one file is under `APP_COVERAGE_FILE_FLOOR` (80%). Code no test can
+reach is fenced with `GCOVR_EXCL_START`/`GCOVR_EXCL_STOP` and a comment saying
+why, as `main`'s handler for a failed write to stdout is. CI runs it in the gate
+and puts the table on the run's summary page.
 
 ## Profiling
 
@@ -115,9 +89,8 @@ table on the run's summary page.
 zones: `APP_ZONE;` at the top of a scope and `APP_FRAME;` at the end of a round
 of work, both from `src/profiling.hpp`. With the option off they compile to
 nothing and Tracy is not a dependency. Run the binary with the Tracy profiler or
-`tracy-capture` listening to record a trace. Unlike the library, which never
-contains Tracy, an application is the final binary, so whether it ships with
-zones is its own decision.
+`tracy-capture` listening to record a trace. An application is the final
+binary, so whether it ships with zones is its own decision.
 
 To profile on a board, build with `target-tracy` in the `yocto` image (see
 Cross-compiling) and copy `build/target-tracy/app` to a board whose image has
@@ -155,17 +128,19 @@ are built; the integration tier is left out of cross builds.
 `.github/workflows/ci.yml` calls the library template's `_gate.yml` at a release
 tag: gcc and clang in Debug and Release running both tiers, ASan and UBSan,
 clang-tidy and clang-format, in the container image named by digest. Next to it
-are this repository's own jobs: `util` resolving from the image, a build against
-the library's `main`, the `tracy` build, the `target` and `target-tracy`
-builds in the `yocto` image, and ruff. `post-merge.yml` runs the library's
-`_full.yml` on every push to `main`, including native arm64, and weekly, when
-`_weekly.yml` opens an issue if it fails. Every commit in a pull request is
-linted as a Conventional Commit.
+are this repository's own jobs: the `tracy` build, the `target` and
+`target-tracy` builds in the `yocto` image, and ruff. `post-merge.yml` runs the
+library's `_full.yml` on every push to `main`, including native arm64, and
+weekly, when `_weekly.yml` opens an issue if it fails. Every commit in a pull
+request is linted as a Conventional Commit.
+
+## Manual pins
 
 The images and the library tag are the references to move by hand: take the
-new version and the `ci` and `yocto` digests from cxx-cmake-container's release
-notes, and the new library tag from its releases, and change every reference
-in one pull request.
+new version and the `ci`, `dev` and `yocto` digests from cxx-cmake-container's
+release notes, and the new library tag from its releases, and change every
+reference, in the workflows, the devcontainer and this README, in one pull
+request.
 
 ## Releases
 
@@ -183,19 +158,30 @@ request. Create the token under Settings > Developer settings > Personal access
 tokens > Fine-grained tokens, for this repository, with Contents, Pull requests
 and Issues read and write, then run `gh secret set RELEASE_PLEASE_TOKEN`.
 
-## Using this template
+## Files
 
-Create a repository from this template, then make it yours. Rename checklist,
-with `myapp` standing for your name:
+What each file is for, and whether a project normally edits it:
 
-- [ ] `project("app" ...)` in `CMakeLists.txt`, and its `DESCRIPTION`;
-- [ ] the `app` namespace and `inc/app/` (and every `#include <app/...>`);
-- [ ] `app_core`, `app_warnings`, `app_unit_tests`, `APP_WARNINGS_AS_ERRORS`,
-      `APP_TEST_EXEMPT`, `APP_ENABLE_TRACY`, `APP_ZONE` and `APP_FRAME`;
-- [ ] `name` in `.devcontainer/devcontainer.json`;
-- [ ] the copyright lines in `LICENSE`, `REUSE.toml` and the SPDX headers.
+| Path | What it is | Edit it? |
+|---|---|---|
+| `src/`, `inc/app/`, `test/unit/src/` | The application: `main.cpp` for arguments and output, the rest in `app_core` with its unit tests. A new file needs no CMake change. | Yes |
+| `test/integration/` | pytest running the built binary; `conftest.py` has the fixtures. | Yes, for what a user sees |
+| `src/profiling.hpp` | The `APP_ZONE` and `APP_FRAME` macros. | No |
+| `CMakeLists.txt` | The targets, the dependencies, `ENABLE_TRACY`, the coverage floors. | To add a dependency or an option |
+| `CMakePresets.json`, `test/CMakeLists.txt`, `test/*/CMakeLists.txt` | The presets and the test tiers. | Rarely |
+| `.github/workflows/`, `.devcontainer/devcontainer.json` | CI and the dev container. | For a new image version or library tag ("Manual pins") |
+| `.clang-format`, `.clang-tidy`, `.editorconfig`, `pyproject.toml`, `commitlint.config.mjs` | House style and the checks that hold it. | To change the rules |
+| `cmake/CPM.cmake`, `cmake/coverage-report.cmake` | CPM itself and the coverage script. | No; CPM by release |
+| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | Releases. release-please writes the manifest and the changelog. | No |
+| `LICENSE`, `LICENSES/`, `REUSE.toml`, `THIRD_PARTY_NOTICES.md` | Licensing. | When you vendor code |
+| `README.md`, `CONTRIBUTING.md`, `AGENTS.md` | This manual, how changes land, the same rules for coding agents. | Yes, keep them true |
 
-Replace `src/word_filter.cpp`, `inc/app/word_filter.hpp`, their unit test and
-`test/integration/test_app.py` with your own, keep the machinery, reset the
-version in `project()` and `.release-please-manifest.json`, delete
-`CHANGELOG.md`, and set up the release token.
+## Repository settings
+
+A new repository needs these once:
+
+- **Rebase merging only**, so every commit lands as it was reviewed:
+  `gh repo edit --enable-rebase-merge --enable-merge-commit=false --enable-squash-merge=false`.
+- **The `RELEASE_PLEASE_TOKEN` secret**, as "Releases" describes.
+- **A ruleset on `main`** (Settings > Rules > Rulesets) that requires a pull
+  request and the gate's checks, once a first pull request has run them.

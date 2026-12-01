@@ -1,7 +1,6 @@
 version = 1
 
-# Everything is MIT and ours, including the code seeded from the 2022
-# monorepo.
+# Everything is MIT and ours.
 [[annotations]]
 path = ["**"]
 precedence = "aggregate"

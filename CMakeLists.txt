@@ -30,9 +30,9 @@ include(GNUInstallDirs)
 
 ################################################################################
 # Dependencies
-# As in the library template: every dependency resolves through find_package,
-# from the container image or the Yocto sysroot, and configure fails if one is
-# missing rather than downloading it. -DCPM_LOCAL_PACKAGES_ONLY=OFF lets CPM
+# Every dependency resolves through find_package, from the container image or
+# the Yocto sysroot, and configure fails if one is missing rather than
+# downloading it. -DCPM_LOCAL_PACKAGES_ONLY=OFF lets CPM
 # fetch what find_package cannot find.
 option(CPM_USE_LOCAL_PACKAGES "Try find_package before downloading" ON)
 option(CPM_LOCAL_PACKAGES_ONLY "Only use find_package, never download" ON)
@@ -43,36 +43,6 @@ include(${PROJECT_SOURCE_DIR}/cmake/CPM.cmake)
 if(CPM_LOCAL_PACKAGES_ONLY)
   set(FETCHCONTENT_FULLY_DISCONNECTED ON)
 endif()
-
-# util, the library template: its latest release from the image, or the
-# Yocto sysroot. For a change that spans both repositories,
-# -DCPM_util_SOURCE=/work/cxx-cmake-library builds a library checkout instead
-# (README "Changes that span repositories" in the library). If CPM is allowed
-# to fetch, it builds the v0.3.0 tag's tarball, checked by its SHA-256.
-CPMAddPackage(
-  NAME util
-  FORCE "${CPM_DOWNLOAD_util}"
-  VERSION 0.3.0
-  URL https://github.com/SherlockInSpace/cxx-cmake-library/archive/refs/tags/v0.3.0.tar.gz
-  URL_HASH SHA256=e8d0141614fb14a78f2b6976e60dcfc233a135c8fe64b36b80babac6b6478b6c
-  FIND_PACKAGE_ARGUMENTS "CONFIG"
-  OPTIONS "BUILD_TESTING OFF"
-)
-
-# spdlog from the image or the Yocto sysroot. If CPM is allowed to fetch
-# (-DCPM_LOCAL_PACKAGES_ONLY=OFF), it builds the v1.17.0 source tarball,
-# checked by its SHA-256; -DCPM_DOWNLOAD_spdlog=ON builds that even when a
-# local spdlog exists. CPM only reads that switch in CPMFindPackage, so it is
-# passed through as FORCE.
-CPMAddPackage(
-  NAME spdlog
-  FORCE "${CPM_DOWNLOAD_spdlog}"
-  VERSION 1.15.0
-  URL https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz
-  URL_HASH SHA256=d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744
-  FIND_PACKAGE_ARGUMENTS "CONFIG"
-  OPTIONS "SPDLOG_INSTALL OFF" "SPDLOG_BUILD_EXAMPLE OFF"
-)
 
 ################################################################################
 # Warnings
@@ -117,16 +87,13 @@ target_sources(app_core
     ${CORE_SOURCE_FILES}
 )
 target_compile_features(app_core PUBLIC cxx_std_23)
-target_link_libraries(app_core
-  PUBLIC util::util
-  PRIVATE app_warnings
-)
+target_link_libraries(app_core PRIVATE app_warnings)
 
 # Tracy profiling, off by default. The zones in src/profiling.hpp compile to
 # nothing unless this is on, and then Tracy::TracyClient comes from the image
 # (or, if CPM may fetch, the v0.15.0 tarball checked by its SHA-256). An
 # application is the final binary, so whether to ship one with zones is its
-# own decision; the library template never has them.
+# own decision.
 option(ENABLE_TRACY "Build the application with Tracy profiling zones" OFF)
 
 if(ENABLE_TRACY)
@@ -144,16 +111,11 @@ if(ENABLE_TRACY)
 endif()
 
 add_executable(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
-target_link_libraries(${PROJECT_NAME}
-  PRIVATE
-    app_core
-    app_warnings
-    spdlog::spdlog
-)
+target_link_libraries(${PROJECT_NAME} PRIVATE app_core app_warnings)
 
 ################################################################################
 # Coverage
-# gcov on app_core and main.cpp, never on util or the tests. The coverage
+# gcov on app_core and main.cpp, never on dependencies or the tests. The coverage
 # preset turns it on; the coverage target runs the unit and integration tiers
 # and then gcovr once (cmake/coverage-report.cmake), and fails under either
 # floor. GCC only.
@@ -198,6 +160,7 @@ if(APP_COVERAGE)
       -DBINARY_DIR=${PROJECT_BINARY_DIR}
       -DGCOVR=${GCOVR_EXECUTABLE}
       -DCTEST=${CMAKE_CTEST_COMMAND}
+      -DTITLE=${PROJECT_NAME}
       -DLABELS=unit|integration
       -DFAIL_UNDER_LINE=${APP_COVERAGE_FAIL_UNDER_LINE}
       -DFILE_FLOOR=${APP_COVERAGE_FILE_FLOOR}
