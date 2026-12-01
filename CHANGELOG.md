@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/SherlockInSpace/cxx-cmake-app/compare/v0.2.0...v0.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **ci:** cancel the copied commit's runs in a private copy and skip its release ([3ca1c52](https://github.com/SherlockInSpace/cxx-cmake-app/commit/3ca1c524fd93b96f35643a016452f6133777e5cb)), closes [#45](https://github.com/SherlockInSpace/cxx-cmake-app/issues/45)
+
 ## [0.2.0](https://github.com/SherlockInSpace/cxx-cmake-app/compare/v0.1.1...v0.2.0) (2026-12-01)
 
 
