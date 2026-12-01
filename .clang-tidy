@@ -34,7 +34,7 @@ Checks: >
 # Every diagnostic fails the run; the checks above are the ones we hold to.
 WarningsAsErrors: '*'
 
-# This repository's headers only; util's and spdlog's are someone else's.
+# This repository's headers only, not its dependencies'.
 HeaderFilterRegex: 'inc/app/.*\.hpp$'
 
 FormatStyle: file

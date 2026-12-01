@@ -1,12 +1,11 @@
 # Contributing
 
-This file describes how changes land in this repository and in any project
-created from it. Rename `app` to your application's name as you read.
+This file describes how changes land in this repository.
 
 ## From issue to merge
 
 1. **Start from an issue.** Every change has one. Its title is a Conventional
-   Commit subject (`fix(app): ...`, `build(cmake): ...`) and its body ends in a
+   Commit subject (`fix: ...`, `build(cmake): ...`) and its body ends in a
    "Done when" list.
 2. **Branch** as `issue/<number>-<short-slug>` from `main`.
 3. **Commit** in Conventional Commit style. The subject is the issue title, the
@@ -50,8 +49,8 @@ A change to the zones or to `ENABLE_TRACY` also runs
 - C++23, the library template's camelCase as `.clang-tidy` encodes it.
 - Logic goes in `app_core` (`src/`, with public headers in `inc/app/`), where the
   unit tier can test it; `main.cpp` only handles arguments and output.
-- Results go to stdout and logs to stderr through spdlog, so the integration
-  tier and anyone piping the output see only results.
+- Results go to stdout and logs to stderr, so the integration tier and anyone
+  piping the output see only results.
 - A new source file or header gets `test/unit/src/<stem>.cpp`, or an
   `APP_TEST_EXEMPT` entry with the reason. Behaviour a user sees gets a test in
   `test/integration/`.

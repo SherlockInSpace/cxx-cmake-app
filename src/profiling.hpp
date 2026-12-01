@@ -3,8 +3,11 @@
 
 // Tracy zones for the application. With -DENABLE_TRACY=ON they are Tracy's
 // ZoneScoped and FrameMark; otherwise they compile to nothing and Tracy is not
-// even a dependency. Write APP_ZONE; at the top of a scope to time it under the
-// function's name, and APP_FRAME; where one round of work ends.
+// even a dependency. At the top of a scope, to time it under the function's
+// name:
+//   APP_ZONE;
+// and where one round of work ends:
+//   APP_FRAME;
 
 #pragma once
 

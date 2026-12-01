@@ -5,14 +5,16 @@
 #   1. delete the .gcda files from any earlier run,
 #   2. run the tests labelled LABELS (unit and integration here, so main.cpp,
 #      which only the integration tier runs, is counted),
-#   3. run gcovr once for Cobertura XML, HTML, JSON and a JSON summary,
+#   3. run gcovr once for Cobertura XML, HTML titled "TITLE coverage", JSON
+#      and a JSON summary,
 #   4. write a Markdown summary from the JSON summary (gcovr 7 has no
 #      Markdown output of its own),
 #   5. fail if total line coverage is under FAIL_UNDER_LINE or any one file
 #      is under FILE_FLOOR (both percentages).
-# Inputs: SOURCE_DIR, BINARY_DIR, GCOVR, CTEST, LABELS, FAIL_UNDER_LINE, FILE_FLOOR.
+# Inputs: SOURCE_DIR, BINARY_DIR, GCOVR, CTEST, TITLE, LABELS, FAIL_UNDER_LINE,
+# FILE_FLOOR.
 
-foreach(var SOURCE_DIR BINARY_DIR GCOVR CTEST LABELS FAIL_UNDER_LINE FILE_FLOOR)
+foreach(var SOURCE_DIR BINARY_DIR GCOVR CTEST TITLE LABELS FAIL_UNDER_LINE FILE_FLOOR)
   if(NOT DEFINED ${var})
     message(FATAL_ERROR "coverage-report.cmake needs -D${var}=...")
   endif()
@@ -44,7 +46,7 @@ execute_process(
     --exclude-throw-branches
     --print-summary
     --cobertura "${out}/cobertura.xml" --cobertura-pretty
-    --html-details "${out}/html/index.html" --html-title "app coverage"
+    --html-details "${out}/html/index.html" --html-title "${TITLE} coverage"
     --json "${out}/coverage.json"
     --json-summary "${out}/summary.json" --json-summary-pretty
   COMMAND_ERROR_IS_FATAL ANY)

@@ -17,7 +17,6 @@ Always use the presets; never invent build directories or flags.
 | Static analysis | `run-clang-tidy -p build/dev 'src/\|test/unit/'` |
 | Formatting | `clang-format -i <changed C++ files>` |
 | Python lint | `ruff check` |
-| Build against a library checkout | `cmake --preset dev -DCPM_util_SOURCE=/work/cxx-cmake-library` |
 | Cross-compile (`yocto` image only) | `. "$YOCTO_SDK_ENV" && cmake --preset target && cmake --build --preset target` |
 
 A change is done when `ci-debug` and `asan-ubsan` pass and clang-format,
@@ -26,7 +25,7 @@ clang-tidy and ruff report nothing.
 ## Rules
 
 - Logic goes in `app_core`; keep `main.cpp` to arguments and output.
-- Results on stdout, logs on stderr through spdlog.
+- Results on stdout, logs on stderr.
 - Every file in `src/` and header in `inc/app/` needs `test/unit/src/<stem>.cpp`.
 - Dependencies are `CPMAddPackage` with a `URL_HASH`; nothing downloads at
   configure time by default.
